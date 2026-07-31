@@ -1,1 +1,3 @@
--e "node_modules/\n.env\nclient/dist" 
+node_modules/
+   .env
+   client/dist
