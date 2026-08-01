@@ -1,69 +1,64 @@
-# PROJECT-STRUCTURE.md — Focal
+# PROJECT-STRUCTURE.md — PlanWise (Updated Day 3)
 
-The complete folder structure for the project, and why it's shaped this way.
+Reflects the actual structure as scaffolded today. One change from the Day 2 design: `.env` and `.env.example` live inside `server/`, not the repo root (see note below).
 
 ```
-Focal/
-├── client/                       Vite React app — everything the browser runs
+PlanWise/                         (renamed from Focal on Day 3)
+├── client/                       Vite React app
 │   ├── src/
-│   │   ├── pages/
-│   │   │   ├── LoginPage.jsx     The login screen
-│   │   │   └── Dashboard.jsx     The dashboard screen (quick-add + focus + list)
-│   │   ├── components/
-│   │   │   ├── QuickAddBar.jsx
-│   │   │   ├── ItemList.jsx
-│   │   │   ├── TodaysFocus.jsx
-│   │   │   └── ErrorBanner.jsx
+│   │   ├── pages/                (created today, empty — filled in Day 6)
+│   │   ├── components/           (created today, empty — filled in Day 6)
 │   │   ├── api/
-│   │   │   └── client.js         All fetch() calls to the backend live here, nowhere else
-│   │   ├── App.jsx               Decides LoginPage vs Dashboard based on session check
-│   │   ├── main.jsx              Vite/React entry point
-│   │   └── index.css             All styling — single stylesheet, no CSS framework
+│   │   │   └── client.js         Fetch helper stub — getHealth() added today
+│   │   ├── App.jsx               Currently shows the health-check "Hello World"
+│   │   ├── main.jsx
+│   │   └── App.css / index.css
+│   ├── vite.config.js            Includes the /api → localhost:4000 dev proxy (added today)
 │   ├── index.html
-│   ├── vite.config.js            Includes the local dev proxy to the Express server
 │   └── package.json
 │
-├── server/                       Node.js + Express app — everything that runs on Render
+├── server/
 │   ├── src/
-│   │   ├── routes/
-│   │   │   ├── auth.js           /login, /logout, /session
-│   │   │   ├── items.js          /items CRUD
-│   │   │   └── focus.js          /focus
-│   │   ├── ai/
-│   │   │   ├── client.js         Shared helper for calling the Anthropic API
-│   │   │   ├── tagItem.js        Classification prompt + defensive parsing
-│   │   │   └── getFocus.js       Ranking/grouping prompt + defensive parsing + fallback
+│   │   ├── routes/                (created today, empty — filled in Day 4)
+│   │   ├── ai/                    (created today, empty — filled in Day 4-5)
 │   │   ├── db/
-│   │   │   ├── pool.js           pg Pool connected via DATABASE_URL
-│   │   │   ├── schema.sql        Table definitions (see SCHEMA.md)
-│   │   │   └── seed.js           One-time script to create the single user account
+│   │   │   ├── pool.js           Neon Postgres connection (done)
+│   │   │   ├── schema.sql        users + items tables (applied to Neon today)
+│   │   │   └── seed.js           Creates the single user account (done)
 │   │   ├── middleware/
-│   │   │   └── requireAuth.js    Session check applied to protected routes
-│   │   └── index.js              Express app entry point; in production, also serves client/dist
-│   └── package.json
+│   │   │   └── requireAuth.js    Session-check stub (created today, wired in Day 4)
+│   │   └── index.js              Express entry point + /api/health route (done)
+│   ├── .env                      Real secrets — NOT committed (lives here, not repo root)
+│   ├── .env.example              Same variable names, no values — committed
+│   └── package.json              dev/start scripts added today
 │
-├── docs/                         Design & planning artifacts (this file lives here)
+├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── SCHEMA.md
 │   ├── API.md
 │   ├── UI-WIREFRAMES.md
-│   ├── PROJECT-STRUCTURE.md
-│   └── TEST_PLAN.md              (added Day 8)
+│   ├── PROJECT-STRUCTURE.md      (this file)
+│   ├── SETUP.md                  (new today)
+│   ├── ENVIRONMENT.md            (new today)
+│   ├── DAY3-SUMMARY.md           (new today)
+│   └── PROJECT_LOG.md
 │
-├── .env                          Local secrets — NEVER committed
-├── .env.example                  Same variable names, no real values — committed
-├── .gitignore                    Excludes node_modules/, .env, client/dist
-└── README.md                     Setup instructions for running the project locally
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
-## Why this structure
+## Correction from Day 2 Design
 
-- **`client/` and `server/` are fully separate** with their own `package.json` files, even though they deploy as one Render service. This keeps frontend and backend dependencies from tangling, while `server/src/index.js` serves `client/dist` in production so only one service is needed (see ARCHITECTURE.md).
-- **`routes/`, `ai/`, `db/`, `middleware/` are separated by responsibility**, not by feature — with only ~8 endpoints total in v1.0, feature-based folders would be overkill and just add navigation overhead.
-- **`ai/client.js` is shared** by both `tagItem.js` and `getFocus.js` so the Anthropic API call pattern (headers, error handling, model name) exists in exactly one place — if the model name or API version ever changes, it's a one-line fix.
-- **`client/src/api/client.js` centralizes every fetch call** so `credentials: 'include'` and base-path logic exist once, not scattered across every component.
-- **`docs/` lives at the repo root**, not inside `client/` or `server/`, because design artifacts describe the whole system, not one half of it.
+**Day 2's PROJECT-STRUCTURE.md placed `.env` at the repo root.** During today's setup, we discovered the standard (and correct) convention is for `.env` to live inside `server/`, since that's the working directory the Node process actually runs from — `dotenv` looks for `.env` relative to where the command is run, not the repo root. This was the source of today's longest debugging session. The Implementation Blueprint's Day 4+ instructions are unaffected, since they already assumed commands run from within `server/`.
 
-## Where future code will live
+## What's Genuinely Done vs. Still Empty
 
-Nothing in this structure needs to change through Day 10. Every file named in the Implementation Blueprint's Day 4-9 sections maps directly onto a path shown above — Day 4 fills in `routes/`, `ai/`, `middleware/`; Day 5 adds to `ai/` and `routes/focus.js`; Day 6 fills in all of `client/src/`; Day 7 adds `ErrorBanner.jsx` and polishes existing files; Day 8 adds `docs/TEST_PLAN.md`; Day 9 only touches `server/src/index.js` (static serving) and `package.json` scripts.
+| Folder | Status |
+|---|---|
+| `server/src/db/` | Fully working — connection, schema applied, user seeded |
+| `server/src/index.js` | Working — health check endpoint confirmed end-to-end |
+| `server/src/middleware/requireAuth.js` | Stub created, not yet wired into any route (Day 4) |
+| `server/src/routes/`, `server/src/ai/` | Empty — Day 4-5 |
+| `client/src/App.jsx` | Working "Hello World" — will be replaced with LoginPage/Dashboard routing on Day 6 |
+| `client/src/pages/`, `client/src/components/` | Empty — Day 6 |
