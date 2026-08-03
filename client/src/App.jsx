@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react'
-   import './App.css'
+import { getSession } from './api/client'
+import LoginPage from './pages/LoginPage'
+import Dashboard from './pages/Dashboard'
 
-   function App() {
-     const [health, setHealth] = useState(null)
+function App() {
+  const [loggedIn, setLoggedIn] = useState(null)
 
-     useEffect(() => {
-       fetch('/api/health')
-         .then((res) => res.json())
-         .then((data) => setHealth(data))
-         .catch((err) => setHealth({ status: 'error', message: err.message }))
-     }, [])
+  useEffect(() => {
+    getSession()
+      .then((data) => setLoggedIn(data.loggedIn))
+      .catch(() => setLoggedIn(false))
+  }, [])
 
-     return (
-       <div style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-         <h1>PlanWise</h1>
-         <p>Backend connection check:</p>
-         <pre>{health ? JSON.stringify(health, null, 2) : 'Loading...'}</pre>
-       </div>
-     )
-   }
+  if (loggedIn === null) {
+    return <div style={{ padding: '2rem', fontFamily: 'sans-serif' }}>Loading...</div>
+  }
 
-   export default App
+  if (!loggedIn) {
+    return <LoginPage onLoginSuccess={() => setLoggedIn(true)} />
+  }
+
+  return <Dashboard onLogout={() => setLoggedIn(false)} />
+}
+
+export default App

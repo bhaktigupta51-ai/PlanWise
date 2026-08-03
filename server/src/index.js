@@ -8,6 +8,7 @@ const session = require('express-session');
 const pool = require('./db/pool');
 const authRouter = require('./routes/auth');
 const itemsRouter = require('./routes/items');
+const focusRouter = require('./routes/focus');
 const requireAuth = require('./middleware/requireAuth');
 
 const app = express();
@@ -32,6 +33,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api', authRouter);
 app.use('/api/items', requireAuth, itemsRouter);
+app.use('/api/focus', requireAuth, focusRouter);
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
