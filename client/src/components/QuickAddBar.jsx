@@ -1,22 +1,20 @@
 import { useState } from 'react'
 import { createItem } from '../api/client'
 
-function QuickAddBar({ onItemAdded }) {
+function QuickAddBar({ onItemAdded, onError }) {
   const [text, setText] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (!text.trim() || submitting) return
     setSubmitting(true)
-    setError('')
     try {
       const newItem = await createItem(text.trim())
       onItemAdded(newItem)
       setText('')
     } catch (err) {
-      setError(err.message || 'Failed to add item')
+      onError(err.message || 'Failed to add item')
     } finally {
       setSubmitting(false)
     }
@@ -35,7 +33,6 @@ function QuickAddBar({ onItemAdded }) {
       <button style={styles.button} type="submit" disabled={submitting}>
         {submitting ? 'Adding...' : 'Add'}
       </button>
-      {error && <p style={styles.error}>{error}</p>}
     </form>
   )
 }
@@ -43,6 +40,7 @@ function QuickAddBar({ onItemAdded }) {
 const styles = {
   form: {
     display: 'flex',
+    flexWrap: 'wrap',
     gap: '0.5rem',
     padding: '1rem',
     background: '#fff',
@@ -51,11 +49,11 @@ const styles = {
     marginBottom: '1.5rem',
   },
   input: {
-    flex: 1,
+    flex: '1 1 200px',
     padding: '0.7rem',
     borderRadius: '6px',
     border: '1px solid #ddd',
-    fontSize: '1rem',
+    fontSize: '16px',
   },
   button: {
     padding: '0.7rem 1.4rem',
@@ -66,7 +64,6 @@ const styles = {
     fontSize: '1rem',
     cursor: 'pointer',
   },
-  error: { color: '#c0392b', fontSize: '0.85rem', margin: 0, alignSelf: 'center' },
 }
 
 export default QuickAddBar

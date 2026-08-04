@@ -3,12 +3,14 @@ import { getItems, getFocus, completeItem, deleteItem, logout } from '../api/cli
 import QuickAddBar from '../components/QuickAddBar'
 import TodaysFocus from '../components/TodaysFocus'
 import ItemList from '../components/ItemList'
+import ErrorBanner from '../components/ErrorBanner'
 
 function Dashboard({ onLogout }) {
   const [items, setItems] = useState([])
   const [focusData, setFocusData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [focusLoading, setFocusLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   useEffect(() => {
     loadAll()
@@ -21,7 +23,7 @@ function Dashboard({ onLogout }) {
       setItems(itemsData)
       setFocusData(focus)
     } catch (err) {
-      console.error('Failed to load dashboard data:', err)
+      setErrorMsg(err.message || 'Failed to load your data. Check your connection and try refreshing.')
     } finally {
       setLoading(false)
     }
@@ -33,7 +35,7 @@ function Dashboard({ onLogout }) {
       const focus = await getFocus()
       setFocusData(focus)
     } catch (err) {
-      console.error('Failed to refresh focus:', err)
+      setErrorMsg(err.message || 'Failed to refresh Today\'s Focus.')
     } finally {
       setFocusLoading(false)
     }
@@ -44,13 +46,17 @@ function Dashboard({ onLogout }) {
     refreshFocus()
   }
 
+  function handleItemError(message) {
+    setErrorMsg(message)
+  }
+
   async function handleComplete(id) {
     try {
       await completeItem(id)
       setItems((prev) => prev.filter((i) => i.id !== id))
       refreshFocus()
     } catch (err) {
-      console.error('Failed to complete item:', err)
+      setErrorMsg(err.message || 'Failed to complete item.')
     }
   }
 
@@ -60,7 +66,7 @@ function Dashboard({ onLogout }) {
       setItems((prev) => prev.filter((i) => i.id !== id))
       refreshFocus()
     } catch (err) {
-      console.error('Failed to delete item:', err)
+      setErrorMsg(err.message || 'Failed to delete item.')
     }
   }
 
@@ -84,7 +90,9 @@ function Dashboard({ onLogout }) {
           <button style={styles.logoutBtn} onClick={handleLogout}>Logout</button>
         </div>
 
-        <QuickAddBar onItemAdded={handleItemAdded} />
+        <ErrorBanner message={errorMsg} onDismiss={() => setErrorMsg('')} />
+
+        <QuickAddBar onItemAdded={handleItemAdded} onError={handleItemError} />
 
         {loading ? (
           <p>Loading...</p>
@@ -107,7 +115,14 @@ function Dashboard({ onLogout }) {
 const styles = {
   page: { minHeight: '100vh', background: '#F2F5FB', fontFamily: 'sans-serif', padding: '2rem 1rem' },
   container: { maxWidth: '900px', margin: '0 auto' },
-  topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' },
+  topBar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.6rem',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '1.5rem',
+  },
   logo: { color: '#1E2761', margin: 0 },
   logoutBtn: {
     padding: '0.5rem 1rem',
