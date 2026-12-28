@@ -1,11 +1,10 @@
 require('dotenv').config();
-console.log('DATABASE_URL is:', JSON.stringify(process.env.DATABASE_URL));
    const bcrypt = require('bcrypt');
    const pool = require('./pool');
 
    async function seed() {
-     const username = 'Bhakti'; // change this if you'd like a different login username
-     const plainPassword = 'Poonam@123'; // change this to your real chosen password
+     const username = process.env.SEED_USERNAME;
+     const plainPassword = process.env.SEED_PASSWORD;
 
      const hash = await bcrypt.hash(plainPassword, 10);
 
