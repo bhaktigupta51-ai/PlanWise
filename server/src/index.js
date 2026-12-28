@@ -17,6 +17,7 @@ const app = express();
 const isProd = process.env.NODE_ENV === 'production';
 
 app.use(cors({ origin: true, credentials: true }));
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(session({
   secret: process.env.SESSION_SECRET,
